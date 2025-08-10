@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>회원가입</title>
+</head>
+<body>
+<h1>회원가입</h1>
+<form th:action="@{/register}" th:object="${user}" method="post">
+    <div>
+        <label>아이디:</label>
+        <input type="text" th:field="*{username}" id="username" required>
+        <button type="button" onclick="checkUsername()">중복 확인</button>
+        <span id="usernameCheckMsg" style="color:red;"> <!-- th:if 제거 -->
+        <span th:if="${usernameExists}">이미 사용 중인 아이디입니다.</span>
+</span>
+    </div>
+    <div>
+        <label>이름:</label>
+        <input type="text" th:field="*{nickname}" required/>
+        <span th:if="${#fields.hasErrors('nickname')}" th:errors="*{nickname}"></span>
+    </div>
+    <div>
+        <label>비밀번호:</label>
+        <input type="password" th:field="*{password}" required/>
+        <span th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+    </div>
+    <div>
+        <label>email</label>
+        <input type="email" th:field="*{email}" required/>
+        <span th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+    </div>
+
+    <button type="submit">회원가입</button>
+</form>
+
+
+<script>
+    function checkUsername() {
+
+        console.log("중복확인 함수 실행됨");
+        const username = document.getElementById("username").value;
+        const message = document.getElementById("usernameCheckMsg");
+
+        if (!username) {
+            message.textContent = "아이디를 입력하세요.";
+            message.style.color = "red";
+            return;
+        }
+
+        fetch(`/check-username?username=${encodeURIComponent(username)}`)
+            .then(res => {
+                if (!res.ok) throw new Error("요청 실패");
+                return res.json();
+            })
+            .then(data => {
+                const message = document.getElementById("usernameCheckMsg");
+                if (data.available) {
+                    message.textContent = "사용 가능한 아이디입니다.";
+                    message.style.color = "green";
+                } else {
+                    message.textContent = "이미 사용 중인 아이디입니다.";
+                    message.style.color = "red";
+                }
+            })
+            .catch(err => {
+                console.error("에러:", err);
+                message.textContent = "확인 중 오류 발생.";
+                message.style.color = "red";
+            });
+    }
+</script>
+
+</body>
+</html>

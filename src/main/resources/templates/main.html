@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>메인 페이지</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            text-align: center;
+            padding-top: 100px;
+            background-color: #f2f2f2;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        .signup-button {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 15px 30px;
+            font-size: 18px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: background-color 0.3s ease;
+        }
+
+        .signup-button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+<h1>환영합니다!</h1>
+<p>회원가입을 원하시면 아래 버튼을 눌러주세요.</p>
+
+<!-- 로그인 상태가 아닐 때만 로그인 버튼 보여주기 -->
+<div th:if="${not #authorization.expression('isAuthenticated()')}">
+    <a href="/login" class="signup-button">로그인하기</a>
+</div>
+
+<!-- 로그인 상태일 때만 로그아웃 버튼 보여주기 -->
+<div th:if="${#authorization.expression('isAuthenticated()')}">
+    <form th:action="@{/logout}" method="post">
+        <button type="submit" class="signup-button">로그아웃</button>
+    </form>
+</div>
+
+<!-- 리스트 버튼은 항상 보이게 -->
+<a href="/posts" class="signup-button">리스트목록</a>
+
+</body>
+</html>

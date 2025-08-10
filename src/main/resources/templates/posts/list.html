@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>게시글 목록</title>
+    <meta charset="UTF-8">
+</head>
+<body>
+
+<!-- 🔴 에러 메시지는 반드시 body 안에 -->
+<div th:if="${errorMessage}" style="color: red; font-weight: bold;">
+    <p th:text="${errorMessage}"></p>
+</div>
+
+<!-- 🔹 로그인 사용자 표시 -->
+<p th:if="${loginUsername != null}">
+    👤 로그인한 사용자: <span th:text="${loginUsername}"></span>
+</p>
+<p th:if="${loginUsername == null}">
+    👤 로그인하지 않았습니다.
+</p>
+
+<h1>게시글 목록</h1>
+
+<table border="1" cellpadding="8" cellspacing="0">
+    <thead>
+    <tr>
+        <th>제목</th>
+        <th>작성자</th>
+        <th>작성일</th>
+        <th>조회수</th>
+        <th>상세보기</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="post : ${posts}">
+        <td th:text="${post.title}"></td>
+        <td th:text="${post.author != null && post.author.username != null ? post.author.username : '익명'}"></td>
+        <!-- 작성일 포맷 지정 -->
+        <td th:text="${#temporals.format(post.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+        <td th:text="${post.viewCount}"></td>
+        <td><a th:href="@{/posts/{id}(id=${post.id})}">상세보기</a></td>
+    </tr>
+    </tbody>
+</table>
+
+<!-- 🔹 링크 -->
+<p>
+    <a href="/posts/new">✏️ 새 게시글 작성</a> |
+    <a href="/main">🏠 메인</a>
+</p>
+
+</body>
+</html>
